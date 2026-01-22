@@ -1,19 +1,25 @@
 import { useState } from 'react'
-import { Search, Brain, Clock, BarChart3, Zap } from 'lucide-react'
-import ArticleAnalyzer from './components/ArticleAnalyzer'
-import NarrativeExplorer from './components/NarrativeExplorer'
-import TimeTravelView from './components/TimeTravelView'
-import MemoryDashboard from './components/MemoryDashboard'
+import { Search, Database, FileText, Zap } from 'lucide-react'
+import NarrativeAnalyzer from './components/NarrativeAnalyzer'
+import SystemDashboard from './components/SystemDashboard'
+import IntelligenceReports from './components/IntelligenceReports'
 import './App.css'
 
+/**
+ * GOLDRET - Narrative Intelligence Platform
+ * 
+ * Core Use Cases:
+ * 1. ANALYZE: Search narratives, detect mutations, trace outcomes
+ * 2. MONITOR: System health, memory stats, ingestion controls
+ * 3. REPORT: Generate strategic intelligence briefings
+ */
 function App() {
-  const [activeView, setActiveView] = useState('analyzer')
+  const [activeView, setActiveView] = useState('analyze')
 
   const views = [
-    { id: 'analyzer', label: 'Article Analyzer', icon: Search },
-    { id: 'explorer', label: 'Narrative Explorer', icon: Brain },
-    { id: 'timetravel', label: 'Time Travel', icon: Clock },
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    { id: 'analyze', label: 'Analyze', icon: Search, description: 'Search & track narrative patterns' },
+    { id: 'reports', label: 'Reports', icon: FileText, description: 'Generate intelligence briefings' },
+    { id: 'system', label: 'System', icon: Database, description: 'Memory status & controls' },
   ]
 
   return (
@@ -23,7 +29,7 @@ function App() {
         <div className="container nav-content">
           <div className="nav-brand">
             <Zap size={20} />
-            <span>Narrative Memory</span>
+            <span>GOLDRET</span>
           </div>
 
           <div className="nav-links">
@@ -32,6 +38,7 @@ function App() {
                 key={view.id}
                 className={`nav-link ${activeView === view.id ? 'active' : ''}`}
                 onClick={() => setActiveView(view.id)}
+                title={view.description}
               >
                 <view.icon size={16} />
                 <span>{view.label}</span>
@@ -44,10 +51,9 @@ function App() {
       {/* Main Content */}
       <main className="page">
         <div className="container">
-          {activeView === 'analyzer' && <ArticleAnalyzer />}
-          {activeView === 'explorer' && <NarrativeExplorer />}
-          {activeView === 'timetravel' && <TimeTravelView />}
-          {activeView === 'dashboard' && <MemoryDashboard />}
+          {activeView === 'analyze' && <NarrativeAnalyzer />}
+          {activeView === 'reports' && <IntelligenceReports />}
+          {activeView === 'system' && <SystemDashboard />}
         </div>
       </main>
     </div>

@@ -51,7 +51,7 @@ async def root():
 @app.get("/api/health")
 async def health():
     """Detailed health check."""
-    from services.qdrant_service import NarrativeMemoryClient
+    from memory.services.qdrant_service import NarrativeMemoryClient
     
     try:
         client = NarrativeMemoryClient()

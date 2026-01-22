@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Dict, Any, List
-from services.meta_agent import meta_agent
+from agents.services.meta import meta_agent
 
 router = APIRouter()
 

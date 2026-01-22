@@ -5,7 +5,7 @@ Ingestion Routes - Data ingestion endpoints
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from services.ingestion_service import ingestion_service
+from data_pipeline.services.ingestion import ingestion_service
 
 router = APIRouter()
 

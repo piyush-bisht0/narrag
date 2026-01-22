@@ -6,8 +6,8 @@ import os
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from services.embedding_service import embedding_generator
-from services.qdrant_service import NarrativeMemoryClient
+from data_pipeline.services.embeddings import embedding_generator
+from memory.services.qdrant_client import NarrativeMemoryClient
 
 class TestNarrativeMemory(unittest.TestCase):
     

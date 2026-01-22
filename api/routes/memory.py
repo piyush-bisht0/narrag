@@ -5,7 +5,7 @@ Memory Routes - Memory management endpoints
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
-from services.memory_service import memory_service
+from memory.services.management import memory_service
 
 router = APIRouter()
 
