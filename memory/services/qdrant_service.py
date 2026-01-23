@@ -159,7 +159,42 @@ class NarrativeMemoryClient:
             limit=limit,
             query_filter=filter_conditions
         ).points
-    
+
+    def discover(self, target: List[float], context: List[Dict[str, Any]], limit: int = 10, filter_conditions: Optional[models.Filter] = None) -> List[models.ScoredPoint]:
+        """
+        Use Qdrant Discovery API to find narratives relative to a context.
+        context: List of {"positive": vector, "negative": vector} pairs.
+        """
+        return self.client.discover(
+            collection_name=self.collection_name,
+            target=target,
+            context=context,
+            using="text_dense",
+            limit=limit,
+            query_filter=filter_conditions
+        )
+
+    def recommend(self, positive: List[str], negative: Optional[List[str]] = None, limit: int = 10, filter_conditions: Optional[models.Filter] = None) -> List[models.ScoredPoint]:
+        """Find narratives similar to internal IDs."""
+        return self.client.recommend(
+            collection_name=self.collection_name,
+            positive=positive,
+            negative=negative or [],
+            using="text_dense",
+            limit=limit,
+            query_filter=filter_conditions
+        )
+
+    def get_point(self, point_id: str) -> Optional[models.Record]:
+        """Retrieve a single point by ID."""
+        results = self.client.retrieve(
+            collection_name=self.collection_name,
+            ids=[point_id],
+            with_payload=True,
+            with_vectors=True
+        )
+        return results[0] if results else None
+
     def update_payload(self, point_ids: List[str], payload: Dict[str, Any]):
         """Update payload for specified points."""
         self.client.set_payload(collection_name=self.collection_name, payload=payload, points=point_ids)
@@ -172,6 +207,30 @@ class NarrativeMemoryClient:
             "status": getattr(info, "status", "unknown"),
             "config": str(getattr(info, "config", ""))
         }
+
+    def scroll_all(self, limit: int = 100, filter_conditions: Optional[models.Filter] = None, with_vectors: bool = False):
+        """Generator to scroll through all points in the collection."""
+        offset = None
+        while True:
+            results, next_offset = self.client.scroll(
+                collection_name=self.collection_name,
+                limit=limit,
+                offset=offset,
+                with_payload=True,
+                with_vectors=with_vectors,
+                scroll_filter=filter_conditions
+            )
+            if not results:
+                break
+            yield results
+            offset = next_offset
+            if offset is None:
+                break
+
+    def delete_collection(self):
+        """Delete the collection. Use with caution!"""
+        self.client.delete_collection(self.collection_name)
+        logger.warning(f"Deleted collection '{self.collection_name}'.")
 
 # Singleton instance
 qdrant_client = NarrativeMemoryClient()

@@ -13,7 +13,7 @@ import uuid
 import datetime
 from data_pipeline.services.llm import llm_service
 from data_pipeline.services.embeddings import embedding_generator
-from memory.services.qdrant_client import NarrativeMemoryClient
+from memory.services.qdrant_service import NarrativeMemoryClient
 import logging
 
 logging.basicConfig(level=logging.INFO)

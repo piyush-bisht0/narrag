@@ -285,16 +285,10 @@ class RetrievalService:
         
         # Get the source narrative
         try:
-            source_points = self.qdrant.client.retrieve(
-                collection_name=self.qdrant.collection_name,
-                ids=[narrative_id],
-                with_payload=True,
-                with_vectors=True
-            )
-            if not source_points:
+            source = self.qdrant.get_point(narrative_id)
+            if not source:
                 return {"error": "Narrative not found"}
             
-            source = source_points[0]
             source_timestamp = source.payload.get("timestamp", 0)
             source_tags = source.payload.get("tags", [])
             

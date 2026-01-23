@@ -7,7 +7,7 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from memory.services.qdrant_client import NarrativeMemoryClient
+from memory.services.qdrant_service import NarrativeMemoryClient
 
 def test_connection():
     """Test Qdrant connection."""

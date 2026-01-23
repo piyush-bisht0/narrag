@@ -119,16 +119,26 @@ class EmbeddingGenerator:
         indices = []
         values = []
         
-        # Use feature hashing to map words to indices
+        # Use feature hashing to map words to indices with collision handling
+        hashed_sparse = {}
         for word, count in counts.items():
             # Hash to positive integer in range [0, 100000)
             idx = abs(hash(word)) % 100000
             # Compute TF (term frequency)
             tf = count / total_words
-            indices.append(idx)
-            values.append(float(tf))
+            
+            # Aggregate values if indices collide
+            if idx in hashed_sparse:
+                hashed_sparse[idx] += float(tf)
+            else:
+                hashed_sparse[idx] = float(tf)
         
-        return {"indices": indices, "values": values}
+        # Sort indices as required by many sparse vector implementations
+        sorted_indices = sorted(hashed_sparse.keys())
+        return {
+            "indices": sorted_indices,
+            "values": [hashed_sparse[i] for i in sorted_indices]
+        }
     
     def generate_image(self, image_url: str) -> Optional[List[float]]:
         """
