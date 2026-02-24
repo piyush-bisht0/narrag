@@ -31,7 +31,12 @@ Thumbs.db
 
 # Project specific
 qdrant_local_storage/
+qdrant_storage/
 dist/
 build/
 .next/
 out/
+
+# IDE
+.vscode/
+.idea/

@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = 'http://localhost:8001/api';
 
 /**
  * API service for Narrative Memory System
@@ -71,11 +71,9 @@ export const api = {
 
     // ================== Ingestion ==================
 
-    async triggerIngestion(skipLlm = false) {
+    async triggerIngestion() {
         const response = await fetch(`${API_BASE}/ingest`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ skip_llm: skipLlm })
         });
         return response.json();
     },
@@ -89,6 +87,25 @@ export const api = {
         const response = await fetch(`${API_BASE}/anchors/generate`, {
             method: 'POST'
         });
+        return response.json();
+    },
+
+    // ================== Enrichment ==================
+
+    async triggerEnrichment(batchSize = 20, maxArticles = null) {
+        const response = await fetch(`${API_BASE}/enrich`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                batch_size: batchSize,
+                max_articles: maxArticles
+            })
+        });
+        return response.json();
+    },
+
+    async getEnrichmentStatus() {
+        const response = await fetch(`${API_BASE}/enrich/status`);
         return response.json();
     },
 

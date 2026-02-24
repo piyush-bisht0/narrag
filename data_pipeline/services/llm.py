@@ -33,13 +33,33 @@ class NarrativeExtractor:
         self._last_call_time = 0
         self._min_interval = 0.5  # Minimum seconds between API calls
     
-    def generate_content(self, prompt: str) -> Any:
-        """Wrapper for direct model calls (used by other agents)."""
-        self._rate_limit()
-        return self.client.models.generate_content(
-            model=self.model_id,
-            contents=prompt
-        )
+    def generate_content(self, prompt: str, max_retries: int = 3) -> Any:
+        """Wrapper for direct model calls (used by other agents).
+        
+        Retries on 429 (rate limit) with exponential backoff.
+        """
+        for attempt in range(max_retries):
+            self._rate_limit()
+            try:
+                return self.client.models.generate_content(
+                    model=self.model_id,
+                    contents=prompt
+                )
+            except Exception as e:
+                error_str = str(e)
+                if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
+                    # Parse retry delay from error if available
+                    wait_time = min(60 * (2 ** attempt), 300)  # 60s, 120s, 300s max
+                    import re
+                    delay_match = re.search(r'retry in ([\d.]+)s', error_str)
+                    if delay_match:
+                        wait_time = min(float(delay_match.group(1)) + 2, 300)
+                    
+                    if attempt < max_retries - 1:
+                        logger.warning(f"Rate limited (attempt {attempt + 1}/{max_retries}). Waiting {wait_time:.0f}s...")
+                        time.sleep(wait_time)
+                        continue
+                raise
     
     def _rate_limit(self):
         """Simple rate limiting to avoid API throttling."""

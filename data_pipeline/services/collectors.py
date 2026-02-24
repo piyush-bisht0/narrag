@@ -191,24 +191,52 @@ class DataCollector:
         """
         all_items = []
         
-        # Curated high-quality Tech RSS feeds
-        rss_sources = {
+        # --- Tech & AI ---
+        tech_sources = {
             "TechCrunch": "https://techcrunch.com/feed/",
             "The Verge": "https://www.theverge.com/rss/index.xml",
             "Wired": "https://www.wired.com/feed/rss",
             "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
-            "BBC Tech": "http://feeds.bbci.co.uk/news/technology/rss.xml",
             "Engadget": "https://www.engadget.com/rss.xml",
             "VentureBeat": "https://venturebeat.com/feed/",
+            "MIT Tech Review": "https://www.technologyreview.com/feed/",
+            "9to5Mac": "https://9to5mac.com/feed/",
+            "The Register": "https://www.theregister.com/headlines.atom",
         }
         
-        for name, url in rss_sources.items():
+        # --- World News ---
+        news_sources = {
+            "BBC Tech": "http://feeds.bbci.co.uk/news/technology/rss.xml",
+            "BBC World": "http://feeds.bbci.co.uk/news/world/rss.xml",
+            "Reuters World": "https://www.reutersagency.com/feed/",
+            "Al Jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
+            "NPR News": "https://feeds.npr.org/1001/rss.xml",
+            "The Guardian": "https://www.theguardian.com/world/rss",
+        }
+        
+        # --- Business & Finance ---
+        business_sources = {
+            "CNBC": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+            "Forbes": "https://www.forbes.com/innovation/feed/",
+            "Bloomberg": "https://feeds.bloomberg.com/technology/news.rss",
+        }
+        
+        # --- Science ---
+        science_sources = {
+            "Nature News": "https://www.nature.com/nature.rss",
+            "Science Daily": "https://www.sciencedaily.com/rss/all.xml",
+            "Phys.org": "https://phys.org/rss-feed/",
+        }
+        
+        all_sources = {**tech_sources, **news_sources, **business_sources, **science_sources}
+        
+        for name, url in all_sources.items():
             items = self.fetch_rss(url, name, limit=10)
             all_items.extend(items)
-            time.sleep(0.5)
+            time.sleep(0.3)
         
         # Hacker News
-        items = self.fetch_hackernews(limit=25)
+        items = self.fetch_hackernews(limit=30)
         all_items.extend(items)
         
         logger.info(f"Total items collected: {len(all_items)}")

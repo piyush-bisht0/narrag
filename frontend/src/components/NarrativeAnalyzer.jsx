@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, GitBranch, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Search, GitBranch, TrendingUp, AlertTriangle, ExternalLink, CheckCircle, XCircle, Sparkles } from 'lucide-react';
 import api from '../services/api';
 
 /**
@@ -146,26 +146,70 @@ const SearchResults = ({ data }) => {
                 <div className="grid grid-2 gap-4">
                     {data.results.map((result, idx) => (
                         <div key={idx} className="card card-glass">
+                            {/* Header: source, date, score */}
                             <div className="flex justify-between items-start mb-2">
                                 <span className="text-xs text-secondary">
                                     {result.payload.source} · {new Date(result.payload.timestamp * 1000).toLocaleDateString()}
                                 </span>
-                                <span className="tag tag-primary text-xs">
-                                    {(result.score * 100).toFixed(0)}%
-                                </span>
+                                <div className="flex items-center gap-2">
+                                    {result.payload.enriched && (
+                                        <span className="tag tag-success text-xs" title="Enriched via LLM">
+                                            <Sparkles size={10} className="inline mr-1" />
+                                            Enriched
+                                        </span>
+                                    )}
+                                    {result.payload.link_alive === false && (
+                                        <span className="tag tag-error text-xs" title="Source link is dead">
+                                            <XCircle size={10} className="inline mr-1" />
+                                            Dead
+                                        </span>
+                                    )}
+                                    <span className="tag tag-primary text-xs">
+                                        {(result.score * 100).toFixed(0)}%
+                                    </span>
+                                </div>
                             </div>
-                            <h4 className="font-bold mb-1">{result.payload.title}</h4>
-                            <p className="text-sm opacity-70 mb-2 line-clamp-2">{result.payload.text}</p>
 
-                            {/* Narrative Fields */}
-                            <div className="text-xs space-y-1 border-t border-white/10 pt-2 mt-2">
-                                <div><span className="text-secondary">Framing:</span> {result.payload.narrative_framing}</div>
-                                <div><span className="text-secondary">Tone:</span> {result.payload.emotional_tone}</div>
-                            </div>
+                            {/* Title + link */}
+                            <h4 className="font-bold mb-1">
+                                {result.payload.url ? (
+                                    <a href={result.payload.url} target="_blank" rel="noopener noreferrer"
+                                        className="hover:text-primary transition-colors inline-flex items-center gap-1">
+                                        {result.payload.title}
+                                        <ExternalLink size={12} className="opacity-50" />
+                                    </a>
+                                ) : result.payload.title}
+                            </h4>
+
+                            {/* Summary (from enrichment) or fallback */}
+                            {result.payload.summary ? (
+                                <p className="text-sm opacity-70 mb-2 line-clamp-3">{result.payload.summary}</p>
+                            ) : (
+                                <p className="text-xs text-secondary italic mb-2">Not yet enriched</p>
+                            )}
+
+                            {/* Narrative fields (only if enriched) */}
+                            {result.payload.enriched && (
+                                <div className="text-xs space-y-1 border-t border-white/10 pt-2 mt-2">
+                                    {result.payload.narrative_framing && (
+                                        <div><span className="text-secondary">Framing:</span> {result.payload.narrative_framing}</div>
+                                    )}
+                                    {result.payload.actor_roles && typeof result.payload.actor_roles === 'object' && (
+                                        <div>
+                                            <span className="text-secondary">Actors:</span>{' '}
+                                            {Object.entries(result.payload.actor_roles).slice(0, 3).map(([actor, role]) => (
+                                                <span key={actor} className="inline-block mr-2">
+                                                    <strong>{actor}</strong>: {role}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
 
                             {/* Tags */}
                             <div className="flex flex-wrap gap-1 mt-2">
-                                {result.payload.tags?.slice(0, 3).map(tag => (
+                                {result.payload.tags?.slice(0, 5).map(tag => (
                                     <span key={tag} className="tag text-xs">{tag}</span>
                                 ))}
                             </div>

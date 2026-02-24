@@ -6,7 +6,7 @@ Main application with CORS configuration for frontend.
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routes import retrieval, ingestion, memory, mutation, report
+from api.routes import retrieval, ingestion, memory, mutation, report, enrichment
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +36,7 @@ app.include_router(ingestion.router, prefix="/api", tags=["Ingestion"])
 app.include_router(memory.router, prefix="/api", tags=["Memory"])
 app.include_router(mutation.router, prefix="/api", tags=["Mutation Analysis"])
 app.include_router(report.router, prefix="/api", tags=["Intelligence Reports"])
+app.include_router(enrichment.router, prefix="/api", tags=["Enrichment"])
 
 
 @app.get("/")

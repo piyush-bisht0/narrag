@@ -6,7 +6,7 @@ load_dotenv()
 
 # LLM Configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-2.5-flash"
 LLM_RATE_LIMIT_SECONDS = 0.5
 
 # Embedding Models

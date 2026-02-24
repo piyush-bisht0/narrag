@@ -58,8 +58,12 @@ class MetaSynthesisAgent:
             rep_narrative = next((n for n in narratives if n.payload.get("narrative_framing") == top_framing), None)
             if rep_narrative:
                 roles = rep_narrative.payload.get("actor_roles", {})
-                entities = [v for k,v in roles.items() if v and v != "unknown"]
-                enrichment = self.external.enrich_narrative(rep_text, entities)
+                # Handle case where actor_roles is a string (from skip_llm mode)
+                if isinstance(roles, dict):
+                    entities = [v for k,v in roles.items() if v and v != "unknown"]
+                else:
+                    entities = []
+                enrichment = self.external.enrich_narrative(rep_text, entities) if entities else {}
 
         # 3. Evolution Analysis (Phase 3)
         logger.info("⏳ Analyzing multi-temporal narrative evolution...")

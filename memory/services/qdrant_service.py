@@ -77,9 +77,10 @@ class NarrativeMemoryClient:
         indexes = [
             ("timestamp", models.PayloadSchemaType.INTEGER),
             ("source", models.PayloadSchemaType.KEYWORD),
-            ("narrative_tags", models.PayloadSchemaType.KEYWORD),
+            ("tags", models.PayloadSchemaType.KEYWORD),
             ("is_anchor", models.PayloadSchemaType.BOOL),
             ("is_faded", models.PayloadSchemaType.BOOL),
+            ("enriched", models.PayloadSchemaType.BOOL),
         ]
         for field, schema_type in indexes:
             try:

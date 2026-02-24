@@ -13,7 +13,7 @@ router = APIRouter()
 # ================== Request Models ==================
 
 class IngestRequest(BaseModel):
-    skip_llm: bool = Field(False, description="Skip LLM narrative extraction for faster processing")
+    pass  # No parameters needed for basic ingestion
 
 
 class IngestItemRequest(BaseModel):
@@ -22,12 +22,10 @@ class IngestItemRequest(BaseModel):
     url: Optional[str] = None
     source: str = "manual"
     image_url: Optional[str] = None
-    skip_llm: bool = False
 
 
 class IngestBatchRequest(BaseModel):
     items: List[IngestItemRequest]
-    skip_llm: bool = False
 
 
 # ================== State ==================
@@ -42,7 +40,7 @@ _ingestion_status = {
 # ================== Endpoints ==================
 
 @router.post("/ingest")
-async def trigger_ingestion(request: IngestRequest, background_tasks: BackgroundTasks):
+async def trigger_ingestion(background_tasks: BackgroundTasks):
     """
     Trigger full ingestion from all sources.
     
@@ -57,7 +55,7 @@ async def trigger_ingestion(request: IngestRequest, background_tasks: Background
     def run_ingestion():
         _ingestion_status["running"] = True
         try:
-            stats = ingestion_service.ingest_all(skip_llm=request.skip_llm)
+            stats = ingestion_service.ingest_all()
             _ingestion_status["last_stats"] = stats
             import datetime
             _ingestion_status["last_run"] = datetime.datetime.now().isoformat()
@@ -68,8 +66,7 @@ async def trigger_ingestion(request: IngestRequest, background_tasks: Background
     
     return {
         "status": "started",
-        "message": "Ingestion started in background",
-        "skip_llm": request.skip_llm
+        "message": "Ingestion started in background (fast mode - no LLM)"
     }
 
 
@@ -94,7 +91,7 @@ async def ingest_single_item(request: IngestItemRequest):
             "timestamp": None  # Will use current time
         }
         
-        stats = ingestion_service.ingest_items([item], skip_llm=request.skip_llm)
+        stats = ingestion_service.ingest_items([item])
         
         return {
             "status": "completed",
@@ -128,7 +125,7 @@ async def ingest_batch(request: IngestBatchRequest, background_tasks: Background
         def run_batch():
             _ingestion_status["running"] = True
             try:
-                stats = ingestion_service.ingest_items(items, skip_llm=request.skip_llm)
+                stats = ingestion_service.ingest_items(items)
                 _ingestion_status["last_stats"] = stats
             finally:
                 _ingestion_status["running"] = False
@@ -141,7 +138,7 @@ async def ingest_batch(request: IngestBatchRequest, background_tasks: Background
         }
     else:
         # Run synchronously for small batches
-        stats = ingestion_service.ingest_items(items, skip_llm=request.skip_llm)
+        stats = ingestion_service.ingest_items(items)
         return {
             "status": "completed",
             "stats": stats

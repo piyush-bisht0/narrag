@@ -14,9 +14,9 @@ def run_system():
     print("🚀 Starting Narrative Memory System...")
     
     # Start Backend
-    print("📦 Starting Backend (FastAPI)...")
+    print("📦 Starting Backend (FastAPI on port 8001)...")
     backend = subprocess.Popen(
-        [sys.executable, "-m", "api.main"],
+        [sys.executable, "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8001"],
         cwd=os.getcwd(),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -32,7 +32,6 @@ def run_system():
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        shell=True,
         bufsize=1
     )
     
@@ -44,7 +43,7 @@ def run_system():
     
     print("\n✅ System Running!")
     print("   👉 Frontend: http://localhost:5173")
-    print("   👉 API Docs: http://localhost:8000/docs")
+    print("   👉 API Docs: http://localhost:8001/docs")
     print("\nPress Ctrl+C to stop...")
     
     try:

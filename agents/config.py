@@ -21,3 +21,18 @@ EVOLUTION_WINDOWS = {
 DOMINANT_PREVALENCE_THRESHOLD = 0.4
 RISING_VELOCITY_THRESHOLD = 2.0
 ECHO_CHAMBER_DIVERSITY_THRESHOLD = 0.3
+
+# Enrichment Agent
+ENRICHMENT_BATCH_SIZE = 20
+ENRICHMENT_SCRAPE_TIMEOUT = 3.0
+ENRICHMENT_MAX_ATTEMPTS = 3  # Max retry attempts per article before giving up
+
+# Adaptive Rate Limiting
+ENRICHMENT_BASE_DELAY = 4        # Initial delay between batches (seconds)
+ENRICHMENT_MAX_DELAY = 120       # Maximum backoff delay (seconds)
+ENRICHMENT_BACKOFF_FACTOR = 2.0  # Multiply delay by this on 429
+ENRICHMENT_COOLDOWN_FACTOR = 0.7 # Multiply delay by this on success
+
+# Priority Enrichment
+ENRICHMENT_PRIORITY_TOPICS = []  # e.g. ["AI", "climate"] — enriched first
+ENRICHMENT_PRIORITY_RECENCY_HOURS = 24  # Articles newer than this get priority

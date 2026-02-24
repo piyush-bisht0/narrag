@@ -1,115 +1,197 @@
-# Narrative Memory System (GOLDRET)
+# NARRAG — Narrative Intelligence System
 
-A cutting-edge cognitive architecture for **Narrative Intelligence**. This platform doesn't just store data; it deconstructs news into structural story components, tracks their evolution over time, and generates strategic intelligence reports using **Gemini 2.0 Flash** and **Qdrant Vector Database**.
+A multi-agent RAG platform that goes beyond semantic search. NARRAG deconstructs news articles into **narrative structures** (framing, actors, causal logic), stores them as multi-modal vector embeddings, and uses 7 specialized AI agents to generate strategic intelligence reports.
+
+Built for a hackathon — collaborative project.
+
+![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Qdrant](https://img.shields.io/badge/Qdrant-1.12-red)
+![Gemini](https://img.shields.io/badge/Gemini_2.0_Flash-LLM-4285F4?logo=google&logoColor=white)
 
 ---
 
-## 🎯 Central Objectives
-- **Deconstruction**: Extract the "DNA" of a story (Framing, Actors, Causal Logic).
-- **Multi-Vector Memory**: Store conceptual (Dense), keyword (Sparse), and visual (Image/CLIP) facets of Every narrative.
-- **Temporal Insight**: Detect how a story mutations across weeks or months.
-- **Strategic Synthesis**: Orchestrating multiple AI agents to write professional briefings.
+## What It Does
+
+```
+News Sources (RSS, HN) → Narrative Extraction (LLM) → Multi-Modal Embeddings → Qdrant
+                                                                                  ↓
+                        Intelligence Report ← Agent Orchestration ← 4-Stage Retrieval
+```
+
+1. **Ingests** news from 7+ RSS feeds and Hacker News
+2. **Extracts** narrative DNA — framing, actor roles (hero/villain/victim), causal claims, emotional tone
+3. **Embeds** each article as 3 vector types: Dense (semantic), Sparse (keyword), and CLIP (visual)
+4. **Deduplicates** via cosine similarity — near-duplicates reinforce existing records instead of creating new ones
+5. **Retrieves** via a 4-stage pipeline: Hybrid Search → Discovery → Temporal Reranking → Outcome Attribution
+6. **Analyzes** via specialized agents that assess dominance, track evolution, and synthesize reports
 
 ---
 
-## 🚀 End-to-End Setup
+## Architecture
 
-### 1. Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** (for frontend)
-- **Qdrant Cloud Account** (or local Docker instance)
-- **Google Gemini API Key**
+```
+┌──────────────────────────────────────────────────────────────┐
+│                      API Layer (FastAPI)                      │
+│   /ingest   /retrieve   /report   /memory   /mutation        │
+└──────────────────────────────────────────────────────────────┘
+                             │
+        ┌────────────────────┼────────────────────┐
+        ▼                    ▼                    ▼
+ ┌─────────────┐    ┌──────────────┐    ┌─────────────────┐
+ │   Data       │    │   Memory     │    │   Agents        │
+ │   Pipeline   │    │   Layer      │    │   (Multi-Agent) │
+ │              │    │              │    │                 │
+ │ • Collectors │    │ • Qdrant     │    │ • Dominance     │
+ │ • Embeddings │    │ • Retrieval  │    │ • Enrichment    │
+ │ • LLM Extract│    │ • Management │    │ • Evolution ⚗   │
+ │ • Ingestion  │    │              │    │ • Mutation  ⚗   │
+ │              │    │              │    │ • Outcome   ⚗   │
+ │              │    │              │    │ • External  ⚗°  │
+ │              │    │              │    │ • Meta-Synth    │
+ └─────────────┘    └──────────────┘    └─────────────────┘
+        │                    │                    │
+        └────────────────────┼────────────────────┘
+                             ▼
+              ┌──────────────────────────┐
+              │    External Services      │
+              │  • Qdrant Cloud           │
+              │  • Google Gemini 2.0 Flash│
+              │  • RSS Feeds / HN API     │
+              └──────────────────────────┘
 
-### 2. Physical Installation
+⚗ = Experimental (implemented but not fully tested)
+° = Simulated (API integration stubbed)
+```
+
+---
+
+## Feature Status
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| RSS + HN data collection | ✅ Stable | 7 RSS sources + Hacker News |
+| LLM narrative extraction | ✅ Stable | Gemini 2.0 Flash, structured JSON output |
+| Dense embeddings (768d) | ✅ Stable | sentence-transformers/all-mpnet-base-v2 |
+| Sparse embeddings (TF-IDF) | ✅ Stable | Custom hashed sparse vectors |
+| CLIP image embeddings (512d) | ✅ Stable | OpenAI CLIP ViT-B/32 |
+| Qdrant storage + deduplication | ✅ Stable | Similarity thresholds + reinforcement |
+| Hybrid search (RRF fusion) | ✅ Stable | Dense + Sparse + Image fusion |
+| Dominance analysis agent | ✅ Stable | Prevalence, velocity, source diversity |
+| React dashboard | ✅ Stable | Search, reports, system monitoring |
+| Enrichment agent | ✅ Stable | Batch article scraping, LLM summarization, 44-tag canonical taxonomy |
+| Discovery / mutation search | ⚗ Experimental | Implemented, needs more testing |
+| Evolution tracking agent | ⚗ Experimental | Temporal snapshots, LLM comparison |
+| Outcome attribution agent | ⚗ Experimental | Forward-trace narrative resolution |
+| External validation agent | ⚗ Experimental | Claim extraction via LLM, fact-check API stubbed (simulated) |
+| Meta-synthesis agent | ⚗ Experimental | Combines all agent outputs into reports |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | Python 3.10+, FastAPI |
+| **Frontend** | React 18, Vite |
+| **Vector DB** | Qdrant Cloud (named vectors, hybrid search, discovery API) |
+| **LLM** | Google Gemini 2.0 Flash |
+| **Dense Embeddings** | sentence-transformers (all-mpnet-base-v2, 768d) |
+| **Sparse Embeddings** | Custom TF-IDF with feature hashing |
+| **Image Embeddings** | CLIP ViT-B/32 (512d) |
+| **Deployment** | Docker Compose |
+
+---
+
+## Setup
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+- Qdrant Cloud account (or local Docker: `docker compose up -d`)
+- Google Gemini API key
+
+### Installation
+
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-cd nar_rag
+git clone https://github.com/<your-username>/narrag.git
+cd narrag
 
-# Install Python backend dependencies
+# Backend
 pip install -r requirements.txt
 
-# Install Frontend dependencies
-cd frontend
-npm install
-cd ..
+# Frontend
+cd frontend && npm install && cd ..
 ```
 
-### 3. Environment Configuration
-Create a `.env` file in the root directory:
+### Configuration
+
+Create a `.env` file in the project root:
+
 ```env
-# LLM
 GEMINI_API_KEY=your_key_here
-
-# Qdrant (Cloud)
-QDRANT_URL=https://your-cluster-url.qdrant.io:6333
-QDRANT_API_KEY=your_cluster_api_key
-
-# Optional (Local Storage)
-QDRANT_PATH=./qdrant_local_storage
+QDRANT_URL=https://your-cluster.qdrant.io:6333
+QDRANT_API_KEY=your_qdrant_api_key
 ```
 
----
+### Run
 
-## 🛠 Running the System
-
-Use the master launcher to start both the API and Frontend concurrently:
 ```bash
 python run.py
 ```
-- **Web Interface**: [http://localhost:5173](http://localhost:5173)
-- **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+- **Dashboard**: http://localhost:5173
+- **API Docs**: http://localhost:8000/docs
 
 ---
 
-## 📁 System Architecture
+## API Examples
 
-| Module | Responsibility |
-| :--- | :--- |
-| **`data_pipeline/`** | Data collection (RSS, Reddit, HN), Dense/Sparse/Image embedding generation, and LLM-based narrative extraction. |
-| **`memory/`** | Master wrapper for Qdrant. Implements a 4-stage retrieval pipeline (Hybrid Fusion, Mutation Search, Temporal Reranking). |
-| **`agents/`** | Specialized micro-agents for Dominance analysis, Evolution tracking, Fact-checking, and Strategic Synthesis. |
-| **`api/`** | FastAPI endpoints for ingestion, search, and reporting. |
-| **`frontend/`** | Modern React dashboard for visualizing narrative clusters and trends. |
-
----
-
-## 🔍 Core API Usage
-
-### 1. Trigger Ingestion
-Start the "sensor" layer to crawl news and extract narratives:
-```powershell
-Invoke-RestMethod -Uri http://localhost:8000/api/ingest -Method Post -ContentType "application/json" -Body '{}'
-```
-
-### 2. Strategic Retrieval
-Query the 4-stage pipeline for a specific topic:
-```powershell
-Invoke-RestMethod -Uri http://localhost:8000/api/retrieve -Method Post -ContentType "application/json" -Body '{"query": "AI Regulation"}'
-```
-
-### 3. Generate Intelligence Report
-Orchestrate all agents to write a comprehensive briefing:
-```powershell
-Invoke-RestMethod -Uri http://localhost:8000/api/report -Method Post -ContentType "application/json" -Body '{"topic": "Technology", "days": 30}'
-```
-
----
-
-## 🧬 Technical Stack Highlights
-- **LLM**: Google Gemini 2.0 Flash (via `google-genai`).
-- **Vector DB**: Qdrant 1.12.0 (using RRF Hybrid Search and Discovery API).
-- **Embeddings**: Sentence-Transformers (`all-mpnet-base-v2`) & CLIP.
-- **Framework**: FastAPI (Backend) & React with Vite (Frontend).
-
----
-
-## 🧪 Service Diagnostics
-Test individual modules to ensure connectivity:
 ```bash
-python data_pipeline/run.py  # Test Embeddings & LLM
-python memory/run.py         # Test Qdrant Connection
-python agents/run.py         # Test Agent Workflows
+# Ingest news from all sources
+curl -X POST http://localhost:8000/api/ingest
+
+# Search narratives (4-stage hybrid retrieval)
+curl -X POST http://localhost:8000/api/retrieve \
+  -H "Content-Type: application/json" \
+  -d '{"query": "AI Regulation"}'
+
+# Generate intelligence report
+curl -X POST http://localhost:8000/api/report \
+  -H "Content-Type: application/json" \
+  -d '{"topic": "Technology", "days": 30}'
 ```
 
-*For more in-depth technical details, see [info.md](./info.md).*
+---
+
+## How the 4-Stage Retrieval Works
+
+1. **Hybrid Search (RRF)** — Runs dense, sparse, and image searches in parallel, fuses results via Reciprocal Rank Fusion
+2. **Discovery Search** — Finds narrative mutations by comparing vector similarity with semantic filtering and tone contrast
+3. **Temporal Reranking** — Applies time-decay scoring with reinforcement boosts for frequently-seen narratives
+4. **Outcome Attribution** — Forward-traces narratives to see if predictions resolved into real events
+
+---
+
+## Project Structure
+
+```
+nar_rag/
+├── api/                  # FastAPI routes and middleware
+│   └── routes/           # Endpoint handlers (ingest, retrieve, report, etc.)
+├── data_pipeline/        # Ingestion, embedding generation, LLM extraction
+│   └── services/         # Collectors, embeddings, LLM, ingestion logic
+├── memory/               # Qdrant integration and retrieval pipeline
+│   └── services/         # Client, retrieval (4-stage), management
+├── agents/               # Multi-agent analysis system
+│   └── services/         # Dominance, evolution, mutation, outcome, meta
+├── frontend/             # React + Vite dashboard
+│   └── src/components/   # NarrativeAnalyzer, IntelligenceReports, SystemDashboard
+├── tests/                # Unit tests
+├── docker-compose.yml    # Qdrant container
+├── requirements.txt      # Python dependencies
+└── run.py                # Master launcher (API + frontend)
+```
+
+---

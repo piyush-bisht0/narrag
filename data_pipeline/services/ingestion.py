@@ -13,7 +13,6 @@ import datetime
 from typing import List, Dict, Any, Optional
 from data_pipeline.services.collectors import collector
 from data_pipeline.services.embeddings import embedding_generator
-from data_pipeline.services.llm import llm_service
 from memory import qdrant_client
 from .. import config
 import logging
@@ -28,10 +27,11 @@ class IngestionService:
     
     Pipeline:
     1. Collect data from sources
-    2. Generate embeddings
+    2. Generate embeddings (from full text)
     3. Check for duplicates/variants
-    4. Extract narratives via LLM
-    5. Upsert to Qdrant
+    4. Upsert to Qdrant (minimal payload)
+    
+    Note: LLM enrichment (summaries, narratives) is handled separately by EnrichmentAgent.
     """
     
     def __init__(self):
@@ -48,13 +48,10 @@ class IngestionService:
         """No longer needed as we use singleton."""
         pass
     
-    def ingest_all(self, skip_llm: bool = False) -> Dict[str, int]:
+    def ingest_all(self) -> Dict[str, int]:
         """
-        Run full ingestion pipeline.
+        Run full ingestion pipeline (fast mode - no LLM calls).
         
-        Args:
-            skip_llm: If True, skip LLM narrative extraction (faster for testing)
-            
         Returns:
             Statistics dict with counts
         """
@@ -74,7 +71,7 @@ class IngestionService:
         # 2. Process each item
         for i, item in enumerate(items):
             try:
-                self._process_item(item, skip_llm=skip_llm)
+                self._process_item(item)
                 
                 if (i + 1) % 10 == 0:
                     logger.info(f"Processed {i + 1}/{len(items)} items")
@@ -87,13 +84,12 @@ class IngestionService:
         logger.info(f"Stats: {self._stats}")
         return self._stats
     
-    def ingest_items(self, items: List[Dict[str, Any]], skip_llm: bool = False) -> Dict[str, int]:
+    def ingest_items(self, items: List[Dict[str, Any]]) -> Dict[str, int]:
         """
         Ingest a specific list of items.
         
         Args:
             items: List of item dicts with title, text, url, source, timestamp, image_url
-            skip_llm: Skip LLM extraction
             
         Returns:
             Statistics dict
@@ -103,14 +99,14 @@ class IngestionService:
         
         for item in items:
             try:
-                self._process_item(item, skip_llm=skip_llm)
+                self._process_item(item)
             except Exception as e:
                 logger.error(f"Failed to process item: {e}")
                 self._stats["skipped"] += 1
         
         return self._stats
     
-    def _process_item(self, item: Dict[str, Any], skip_llm: bool = False):
+    def _process_item(self, item: Dict[str, Any]):
         """Process a single item through the ingestion pipeline."""
         self._stats["processed"] += 1
         
@@ -122,9 +118,10 @@ class IngestionService:
             self._stats["skipped"] += 1
             return
         
+        # Full content for embeddings (NOT stored, only used for vectors)
         full_content = f"{title}. {text}"
         
-        # 1. Generate dense embedding for similarity check
+        # 1. Generate dense embedding for similarity check (from FULL text)
         dense_vector = embedding_generator.generate_dense(full_content)
         
         # 2. Check for duplicates using dense similarity
@@ -142,13 +139,13 @@ class IngestionService:
             
             elif score >= config.VARIANT_THRESHOLD:
                 # Similar but not identical: create variant
-                self._create_variant(item, full_content, dense_vector, existing_point, skip_llm)
+                self._create_variant(item, full_content, dense_vector, existing_point)
                 self._stats["variants"] += 1
                 logger.debug(f"Created variant: '{title[:30]}...' (score: {score:.3f})")
                 return
         
         # 3. New item: full processing
-        self._create_new_point(item, full_content, dense_vector, skip_llm)
+        self._create_new_point(item, full_content, dense_vector)
         self._stats["new"] += 1
         logger.debug(f"New item: '{title[:30]}...'")
     
@@ -187,25 +184,17 @@ class IngestionService:
         item: Dict[str, Any],
         full_content: str,
         dense_vector: List[float],
-        parent_point,
-        skip_llm: bool
+        parent_point
     ):
         """Create a new point linked as variant to existing point."""
-        # Generate remaining embeddings
+        # Generate remaining embeddings (from FULL text)
         sparse_vector = embedding_generator.generate_sparse(full_content)
         image_vector = embedding_generator.generate_image(item.get("image_url"))
         
-        # Extract narrative (or skip)
-        if skip_llm:
-            narrative = llm_service._default_response()
-        else:
-            narrative = llm_service.extract_narrative(item.get("title", ""), item.get("text", ""))
-        
-        # Build payload
+        # Build minimal payload (no LLM data, no full text)
         now = int(datetime.datetime.now().timestamp())
         payload = {
             "title": item.get("title", ""),
-            "text": (item.get("text", "") or "")[:500],
             "url": item.get("url", ""),
             "source": item.get("source", ""),
             "image_url": item.get("image_url"),
@@ -215,7 +204,7 @@ class IngestionService:
             "reinforcement_count": 1,
             "is_variant": True,
             "parent_id": str(parent_point.id),
-            **narrative
+            "enriched": False  # Flag for enrichment agent
         }
         
         # Upsert
@@ -232,27 +221,19 @@ class IngestionService:
         self,
         item: Dict[str, Any],
         full_content: str,
-        dense_vector: List[float],
-        skip_llm: bool
+        dense_vector: List[float]
     ):
         """Create a completely new point."""
-        # Generate remaining embeddings
+        # Generate remaining embeddings (from FULL text)
         sparse_vector = embedding_generator.generate_sparse(full_content)
         image_vector = embedding_generator.generate_image(item.get("image_url"))
         
-        # Extract narrative
-        if skip_llm:
-            narrative = llm_service._default_response()
-        else:
-            narrative = llm_service.extract_narrative(item.get("title", ""), item.get("text", ""))
-        
-        # Build payload
+        # Build minimal payload (no LLM data, no full text)
         now = int(datetime.datetime.now().timestamp())
         timestamp = item.get("timestamp") or now
         
         payload = {
             "title": item.get("title", ""),
-            "text": (item.get("text", "") or "")[:500],
             "url": item.get("url", ""),
             "source": item.get("source", ""),
             "image_url": item.get("image_url"),
@@ -263,7 +244,7 @@ class IngestionService:
             "is_anchor": False,
             "is_faded": False,
             "is_variant": False,
-            **narrative
+            "enriched": False  # Flag for enrichment agent
         }
         
         # Upsert
